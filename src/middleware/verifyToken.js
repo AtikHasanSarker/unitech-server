@@ -89,10 +89,18 @@ function requireAdmin(req, res, next) {
     });
   }
 
-  if (req.user.role !== "admin") {
+  const allowedAdminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const userEmail =
+    typeof req.user.email === "string" ? req.user.email.trim().toLowerCase() : "";
+
+  if (
+    !allowedAdminEmail ||
+    req.user.role !== "admin" ||
+    userEmail !== allowedAdminEmail
+  ) {
     return res.status(403).json({
       success: false,
-      message: "Admin access required",
+      message: "Admin access is restricted to the configured administrator email",
     });
   }
 

@@ -1,6 +1,7 @@
 const express = require("express");
 const { ObjectId } = require("mongodb");
 const { verifyToken, requireAdmin } = require("../middleware/verifyToken");
+const { sendOrderEmails } = require("../services/orderEmail");
 
 const router = express.Router();
 let db;
@@ -161,9 +162,30 @@ router.post("/", verifyToken, async (req, res) => {
       }
     }
 
+    let emailStatus = { admin: false, customer: false };
+    try {
+      emailStatus = await sendOrderEmails({
+        ...order,
+        _id: result.insertedId,
+      });
+    } catch (error) {
+      console.error("Order email delivery setup failed:", error);
+    }
+
+    if (!emailStatus.admin || !emailStatus.customer) {
+      console.error("One or more order email notifications were not delivered", {
+        orderId: result.insertedId.toString(),
+        emailStatus,
+      });
+    }
+
     return res.status(201).json({
       success: true,
-      message: "Order created successfully",
+      message:
+        emailStatus.admin && emailStatus.customer
+          ? "Order created and email notifications sent"
+          : "Order created, but one or more email notifications could not be sent",
+      emailStatus,
       data: { ...order, _id: result.insertedId },
     });
   } catch (error) {
