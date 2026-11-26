@@ -54,7 +54,7 @@ function buildCartItem(product, quantity) {
     productId: product._id.toString(),
     name: product.name,
     price: product.price,
-    oldPrice: product.oldPrice,
+    discountPrice: product.discountPrice,
     image: Array.isArray(product.images) ? product.images[0] || "" : "",
     brand: product.brand || "",
     category: product.category || "",
