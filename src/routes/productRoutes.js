@@ -482,12 +482,15 @@ router.patch("/:id", verifyToken, requireAdmin, async (req, res) => {
       "name",
       "description",
       "price",
-      "oldPrice",
+      "costPrice",
+      "discountPrice",
       "category",
       "brand",
       "sku",
       "images",
       "stock",
+      "warranty",
+      "features",
       "status",
     ];
 
